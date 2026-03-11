@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Brain Reactor Ultra | Elite Cognitive Combat</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <style>
+        :root {
+            --bg: #020617;
+            --card: rgba(15, 23, 42, 0.8);
+            --accent: #38bdf8;
+            --success: #22c55e;
+            --error: #f43f5e;
+            --gold: #fbbf24;
+            --tier-color: #38bdf8;
+        }
+
+        * { box-sizing: border-box; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #fff;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; overflow: hidden;
+            background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+            background-color: var(--bg);
+        }
+
+        /* Animations */
+        @keyframes pulse { 0%, 100% { transform: scale(1); filter: brightness(1); } 50% { transform: scale(1.05); filter: brightness(1.3); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+        @keyframes flash { 0% { background-color: rgba(244, 63, 94, 0.4); } 100% { background-color: transparent; } }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+
+        .container {
+            width: 92%; max-width: 400px; text-align: center;
+            background: var(--card); padding: 2rem 1.5rem; border-radius: 28px;
+            backdrop-filter: blur(20px); border: 1px solid rgba(56, 189, 248, 0.3);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); position: relative;
+        }
+
+        .logo-box {
+            width: 70px; height: 70px; margin: 0 auto 15px;
+            background: var(--accent); border-radius: 20px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 36px; box-shadow: 0 0 30px var(--accent);
+            animation: pulse 2s infinite;
+        }
+
+        h1 { font-size: 1.8rem; letter-spacing: -1px; margin: 10px 0; font-weight: 800; }
+        
+        .btn-group { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+        
+        button {
+            padding: 16px; font-size: 15px; font-weight: 700; border: none;
+            border-radius: 14px; cursor: pointer; background: var(--accent);
+            color: #020617; text-transform: uppercase;
+        }
+
+        button:active { transform: scale(0.97); }
+        button:disabled { opacity: 0.2; filter: grayscale(1); }
+
+        .option-btn { background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1); font-size: 1.3rem; height: 65px; }
+
+        .progress-bar { height: 6px; background: rgba(255,255,255,0.1); border-radius: 10px; margin: 15px 0; overflow: hidden; }
+        .fill { height: 100%; width: 100%; background: var(--accent); transition: width 0.05s linear; }
+
+        .task { font-size: 2.5rem; font-weight: 800; min-height: 120px; display: flex; align-items: center; justify-content: center; }
+
+        .hidden { display: none !important; }
+        .flash-bg { animation: flash 0.3s forwards; }
+        .glitch-shake { animation: shake 0.1s infinite; }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); z-index: 100; display: flex;
+            justify-content: center; align-items: center; backdrop-filter: blur(5px);
+        }
+
+        #resStats, #leaderboardList { 
+            text-align: left; background: rgba(0,0,0,0.3); 
+            padding: 15px; border-radius: 18px; margin-top: 10px; font-size: 13px; line-height: 1.6;
+        }
+
+        input { outline: none; transition: border 0.3s; }
+        input:focus { border-color: var(--gold) !important; }
+    </style>
+</head>
+<body>
+
+    <div id="registerOverlay" class="modal-overlay">
+        <div class="container" style="animation: float 4s ease-in-out infinite;">
+            <div class="logo-box">📡</div>
+            <h1>ESTABLISH LINK</h1>
+            <p style="font-size: 12px; color: #94a3b8; margin-bottom: 20px;">Link a permanent codename to the Reactor network.</p>
+            <input type="text" id="usernameInput" placeholder="CODENAME..." maxlength="10" 
+                style="width: 100%; padding: 16px; border-radius: 14px; border: 1px solid var(--accent); background: #000; color: #fff; text-align: center; font-weight: 800;">
+            <button onclick="createProfile()" style="width: 100%; margin-top: 15px;">INITIALIZE ID</button>
+        </div>
+    </div>
+
+    <div id="homeScreen" class="container hidden">
+        <div id="homeHeader" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+            <div onclick="toggleProfile()" style="cursor: pointer; display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.08); padding: 6px 14px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.1);">
+                <span id="headerBadge" style="font-size: 1.2rem;">🟫</span> <span id="displayUsername" style="font-weight: 800; letter-spacing: 0.5px;">PLAYER</span>
+            </div>
+            <button onclick="toggleLeaderboard()" style="background: none; color: var(--gold); border: 1px solid var(--gold); padding: 6px 12px; font-size: 11px; border-radius: 8px;">RANKINGS</button>
+        </div>
+        
+        <div class="logo-box" id="mainLogo">🧠</div>
+        <h1 id="tierName" style="margin: 0; color: var(--accent);">BRONZE</h1>
+        <div style="font-size: 14px; opacity: 0.7; margin-bottom: 25px;">Rating: <span id="displayElo" style="color: #fff; font-weight: 900;">1000</span></div>
+
+        <div class="btn-group">
+            <button onclick="initGame('solo')">Solo Blitz</button>
+            <button onclick="showLobby()" style="background: transparent; color: var(--accent); border: 2px solid var(--accent);">Ranked 1v1</button>
+        </div>
+    </div>
+
+    <div id="lobbyScreen" class="container hidden">
+        <div style="text-align: left; margin-bottom: 15px;"><button onclick="showHome()" style="background:none; color:var(--accent); font-size: 20px;">←</button></div>
+        <h1>BATTLE LOBBY</h1>
+        <div class="btn-group">
+            <div style="padding: 18px; background: rgba(255,255,255,0.03); border-radius: 20px; border: 1px solid rgba(255,255,255,0.05);">
+                <small style="color: var(--accent); font-weight: 800;">HOST</small>
+                <button onclick="startMatchmaking('host')" style="width: 100%; margin-top: 12px;">CREATE ROOM</button>
+            </div>
+            <div style="padding: 18px; background: rgba(255,255,255,0.03); border-radius: 20px; border: 1px solid rgba(255,255,255,0.05);">
+                <small style="color: var(--gold); font-weight: 800;">JOIN</small>
+                <input type="number" id="roomInput" placeholder="ROOM ID" style="width: 100%; padding: 12px; margin: 12px 0; border-radius: 10px; border: none; background: #000; color: white; text-align: center;">
+                <button onclick="startMatchmaking('join')" style="width: 100%; background: var(--gold);">JOIN ROOM</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="searchingScreen" class="container hidden">
+        <div class="logo-box" style="background: none; border: 4px dashed var(--accent); animation: pulse 1s infinite;">📡</div>
+        <h2 id="searchStatus">SCANNING...</h2>
+        <p id="roomCodeDisplay" style="font-family: monospace; font-size: 32px; color: var(--accent); letter-spacing: 6px; font-weight: 900;"></p>
+        <button onclick="showHome()" style="background: rgba(244, 63, 94, 0.2); color: var(--error); border: 1px solid var(--error); margin-top: 20px;">ABORT</button>
+    </div>
+
+    <div id="gameScreen" class="container hidden">
+        <div id="rivalHUD" class="hidden" style="background: rgba(244, 63, 94, 0.1); padding: 12px; border-radius: 18px; margin-bottom: 15px; border: 1px solid rgba(244, 63, 94, 0.2);">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--error); font-weight: 900;">
+                <span id="rivalName">RIVAL</span> <span id="rivalScore">0</span>
+            </div>
+            <div class="progress-bar" style="height: 4px; margin: 8px 0 0 0;"><div class="fill" id="rivalFill" style="background: var(--error); width: 0%;"></div></div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 900; color: var(--accent); text-transform: uppercase;">
+            <span id="playerLabel">NEURAL LINK</span> <span id="scoreDisplay">0</span>
+        </div>
+        <div class="progress-bar"><div class="fill" id="timerBar"></div></div>
+        <div class="task" id="taskDisplay">...</div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;" id="optionsBox">
+            <button class="option-btn" id="opt0"></button>
+            <button class="option-btn" id="opt1"></button>
+            <button class="option-btn" id="opt2"></button>
+            <button class="option-btn" id="opt3"></button>
+        </div>
+    </div>
+
+    <div id="profileModal" class="modal-overlay hidden">
+        <div class="container" style="border: 2px solid var(--gold); position: relative;">
+            <button onclick="toggleProfile()" style="position: absolute; right: 20px; top: 20px; background: none; color: #fff; font-size: 20px;">✕</button>
+            <div class="logo-box" id="modalBadge" style="background: var(--gold); color: #000;">👤</div>
+            <h2 id="profName" style="margin: 0; font-size: 1.8rem;">---</h2>
+            <div id="profTitle" style="color: var(--gold); font-size: 12px; letter-spacing: 3px; font-weight: 900; margin: 10px 0 20px 0;">[ RECRUIT ]</div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: left;">
+                <div style="background: rgba(255,255,255,0.05); padding: 12px; border-radius: 14px;">
+                    <small style="opacity: 0.6;">RATING</small><br><b id="profElo" style="font-size: 20px;">1000</b>
+                </div>
+                <div style="background: rgba(255,255,255,0.05); padding: 12px; border-radius: 14px;">
+                    <small style="opacity: 0.6;">PEAK</small><br><b id="profPeak" style="font-size: 20px;">1000</b>
+                </div>
+            </div>
+
+            <div style="margin-top: 20px; text-align: left;">
+                <small style="color: var(--accent); font-weight: 800;">ARMORY UNLOCKS</small>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
+                    <button onclick="setTitle('MATH WIZARD')" id="t_math" disabled class="option-btn" style="font-size: 9px; padding: 10px; height: auto;">MATH WIZARD</button>
+                    <button onclick="setTitle('STREAK KING')" id="t_streak" disabled class="option-btn" style="font-size: 9px; padding: 10px; height: auto;">STREAK KING</button>
+                    <button onclick="setTitle('REACTOR GOD')" id="t_god" disabled class="option-btn" style="font-size: 9px; padding: 10px; height: auto;">REACTOR GOD</button>
+                    <button onclick="setTitle('GHOST')" id="t_ghost" disabled class="option-btn" style="font-size: 9px; padding: 10px; height: auto;">GHOST</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="leaderboardModal" class="modal-overlay hidden">
+        <div class="container">
+            <button onclick="toggleLeaderboard()" style="position: absolute; right: 20px; top: 20px; background: none; color: #fff;">✕</button>
+            <h2 style="color: var(--gold); letter-spacing: 1px;">GLOBAL ELITE</h2>
+            <div id="leaderboardList"></div>
+        </div>
+    </div>
+
+    <div id="resultScreen" class="container hidden">
+        <h1 id="resHeader">ANALYSIS</h1>
+        <div id="resStats"></div>
+        <button onclick="showHome()" style="width: 100%; margin-top: 15px; background: #fff; color: #000; font-weight: 900;">RETURN TO HUB</button>
+    </div>
+
+    <div id="attackNotice" style="position: fixed; top: 18%; left: 50%; transform: translateX(-50%); background: var(--error); color: #fff; padding: 12px 24px; border-radius: 12px; font-weight: 900; z-index: 1000; display: none; box-shadow: 0 0 20px var(--error);">⚠️ SYSTEM BREACH ⚠️</div>
+
+    <script>
+        const audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+        function sfx(f, t, d) {
+            try {
+                const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+                o.type = t; o.frequency.value = f;
+                g.gain.setValueAtTime(.08, audioCtx.currentTime);
+                g.gain.exponentialRampToValueAtTime(.01, audioCtx.currentTime + d);
+                o.connect(g); g.connect(audioCtx.destination);
+                o.start(); o.stop(audioCtx.currentTime + d);
+            } catch(e) {}
+        }
+
+        const TIERS = [
+            { name: "BRONZE", min: 0, color: "#cd7f32", icon: "🟫" },
+            { name: "SILVER", min: 1200, color: "#cbd5e1", icon: "⬜" },
+            { name: "GOLD", min: 1500, color: "#fbbf24", icon: "🟨" },
+            { name: "PLATINUM", min: 1800, color: "#38bdf8", icon: "💎" },
+            { name: "DIAMOND", min: 2100, color: "#a855f7", icon: "🟣" },
+            { name: "REACTOR MASTER", min: 2400, color: "#f43f5e", icon: "🔥" }
+        ];
+
+        let user = {
+            name: "", id: "", elo: 1000, peakElo: 1000, 
+            highScore: 0, winStreak: 0, equippedTitle: "RECRUIT", 
+            titles: ["RECRUIT"]
+        };
+
+        let game = {
+            mode: 'solo', scores: [0, 0], round: 0, 
+            timer: null, answer: null, streak: 0, heat: 1,
+            stats: { math: [0,0], reflex: [0,0], logic: [0,0], memory: [0,0] }
+        };
+
+        let rival = { score: 0, interval: null, stunned: false };
+
+        window.onload = () => {
+            const saved = localStorage.getItem('br_ultra_profile_v1');
+            if (saved) {
+                user = JSON.parse(saved);
+                document.getElementById('registerOverlay').classList.add('hidden');
+                showHome();
+            }
+        };
+
+        function createProfile() {
+            const input = document.getElementById('usernameInput').value.trim();
+            if (input.length < 3) return;
+            user.name = input.toUpperCase();
+            user.id = "BR-" + Math.floor(100000 + Math.random() * 900000);
+            save();
+            document.getElementById('registerOverlay').classList.add('hidden');
+            showHome();
+        }
+
+        function showHome() {
+            clearInterval(game.timer);
+            clearInterval(rival.interval);
+            document.querySelectorAll('.container').forEach(c => c.classList.add('hidden'));
+            document.querySelectorAll('.modal-overlay').forEach(m => m.classList.add('hidden'));
+            document.getElementById('homeScreen').classList.remove('hidden');
+            updateUI();
+        }
+
+        function updateUI() {
+            const tier = [...TIERS].reverse().find(t => user.elo >= t.min);
+            const root = document.querySelector(':root');
+            root.style.setProperty('--accent', tier.color);
+            root.style.setProperty('--tier-color', tier.color);
+            
+            document.getElementById('displayUsername').innerText = user.name;
+            document.getElementById('displayElo').innerText = user.elo;
+            document.getElementById('headerBadge').innerText = tier.icon;
+            document.getElementById('tierName').innerText = tier.name;
+            document.getElementById('tierName').style.color = tier.color;
+            document.getElementById('mainLogo').style.backgroundColor = tier.color;
+            document.getElementById('mainLogo').style.boxShadow = `0 0 30px ${tier.color}`;
+            
+            document.getElementById('profName').innerText = user.name;
+            document.getElementById('profElo').innerText = user.elo;
+            document.getElementById('profPeak').innerText = user.peakElo;
+            document.getElementById('profTitle').innerText = `[ ${user.equippedTitle} ]`;
+            document.getElementById('modalBadge').style.backgroundColor = tier.color;
+
+            if (game.stats.math[1] >= 10 && (game.stats.math[0]/game.stats.math[1]) > 0.85) unlock('MATH WIZARD', 't_math');
+            if (user.winStreak >= 15) unlock('STREAK KING', 't_streak');
+            if (user.elo >= 2400) unlock('REACTOR GOD', 't_god');
+            if (game.stats.reflex[1] >= 15 && (game.stats.reflex[0]/game.stats.reflex[1]) > 0.95) unlock('GHOST', 't_ghost');
+        }
+
+        function unlock(title, id) {
+            if (!user.titles.includes(title)) {
+                user.titles.push(title);
+                save();
+            }
+            const btn = document.getElementById(id);
+            if(btn) { btn.disabled = false; btn.style.opacity = 1; btn.style.borderColor = 'var(--gold)'; }
+        }
+
+        function setTitle(t) { user.equippedTitle = t; save(); updateUI(); }
+
+        function showLobby() {
+            document.getElementById('homeScreen').classList.add('hidden');
+            document.getElementById('lobbyScreen').classList.remove('hidden');
+        }
+
+        function startMatchmaking(type) {
+            const roomCode = type === 'host' ? Math.floor(1000 + Math.random() * 8999) : document.getElementById('roomInput').value;
+            if (type === 'join' && !roomCode) return;
+            
+            document.getElementById('lobbyScreen').classList.add('hidden');
+            document.getElementById('searchingScreen').classList.remove('hidden');
+            document.getElementById('roomCodeDisplay').innerText = roomCode;
+            
+            setTimeout(() => {
+                document.getElementById('searchingScreen').classList.add('hidden');
+                initGame('ranked');
+            }, 2500);
+        }
+
+        function initGame(m) {
+            game.mode = m;
+            game.scores = [0, 0];
+            game.round = 0;
+            game.streak = 0;
+            game.heat = 1;
+            game.stats = { math: [0,0], reflex: [0,0], logic: [0,0], memory: [0,0] };
+            
+            document.querySelectorAll('.container').forEach(c => c.classList.add('hidden'));
+            document.getElementById('gameScreen').classList.remove('hidden');
+            
+            if (m === 'ranked') {
+                document.getElementById('rivalHUD').classList.remove('hidden');
+                rival.score = 0;
+                startRivalAI();
+            } else {
+                document.getElementById('rivalHUD').classList.add('hidden');
+            }
+            nextTask();
+        }
+
+        function nextTask() {
+            game.heat = 1 + Math.floor(game.round / 5);
+            let type = Math.floor(Math.random() * 4);
+            let q, a, opts, cat;
+
+            if (type === 0) {
+                cat = 'math';
+                let x = 2 + Math.floor(Math.random() * (4 * game.heat + 4));
+                let y = 2 + Math.floor(Math.random() * (3 * game.heat + 3));
+                q = `${x} × ${y}`; a = x * y;
+                opts = [a, a + 2, a - 2, a + 10].sort(() => Math.random() - 0.5);
+            } else if (type === 1) {
+                cat = 'logic';
+                const cols = ['RED', 'BLUE', 'GREEN', 'YELLOW'];
+                let t = cols[Math.floor(Math.random() * 4)], c = cols[Math.floor(Math.random() * 4)];
+                q = `<span style="color:${c.toLowerCase()}">${t}</span>`;
+                a = (t === c ? 'YES' : 'NO');
+                opts = ['YES', 'NO'];
+            } else if (type === 2) {
+                cat = 'memory';
+                const stars = ['⭐', '🌟', '✨', '✴️', '🔅', '💫'];
+                let pick = stars[Math.floor(Math.random() * stars.length)];
+                document.getElementById('taskDisplay').innerHTML = pick;
+                let flash = Math.max(800 - (game.heat * 80), 200);
+                setTimeout(() => {
+                    document.getElementById('taskDisplay').innerHTML = "?";
+                    game.answer = pick;
+                    let choices = [...stars].sort(() => Math.random() - 0.5).slice(0, 4);
+                    if(!choices.includes(pick)) choices[0] = pick;
+                    renderBtns(choices.sort(() => Math.random() - 0.5), pick, cat);
+                }, flash);
+                startTimer(cat); return;
+            } else {
+                cat = 'reflex';
+                const arr = ['⬆️', '⬇️', '⬅️', '➡️'];
+                a = arr[Math.floor(Math.random() * 4)];
+                q = a; opts = [...arr].sort(() => Math.random() - 0.5);
+            }
+
+            game.answer = a;
+            document.getElementById('taskDisplay').innerHTML = q;
+            renderBtns(opts, a, cat);
+            startTimer(cat);
+        }
+
+        function renderBtns(opts, a, cat) {
+            document.querySelectorAll('.option-btn').forEach((b, i) => {
+                b.classList.toggle('hidden', !opts[i]);
+                if (opts[i]) {
+                    b.innerText = opts[i];
+                    b.onclick = () => check(opts[i], a, cat);
+                }
+            });
+        }
+
+        function startTimer(cat) {
+            clearInterval(game.timer);
+            const start = Date.now();
+            game.timer = setInterval(() => {
+                let p = 1 - (Date.now() - start) / 3500;
+                document.getElementById('timerBar').style.width = (p * 100) + '%';
+                if (p <= 0) check(null, game.answer, cat);
+            }, 20);
+        }
+
+        function check(val, correct, cat) {
+            clearInterval(game.timer);
+            game.stats[cat][1]++;
+            if (val === correct && val !== null) {
+                sfx(800, 'sine', 0.1);
+                game.stats[cat][0]++;
+                game.streak++;
+                if (game.streak > user.winStreak) user.winStreak = game.streak;
+                
+                game.scores[0] += 10 * (game.streak >= 5 ? 2 : 1);
+                if (game.mode === 'ranked' && game.streak % 5 === 0) stunRival();
+                
+                document.getElementById('scoreDisplay').innerText = game.scores[0];
+                document.getElementById('taskDisplay').style.transform = 'scale(1.2)';
+                setTimeout(() => document.getElementById('taskDisplay').style.transform = 'scale(1)', 100);
+                
+                game.round++; nextTask();
+            } else {
+                sfx(150, 'triangle', 0.2);
+                document.body.classList.add('flash-bg');
+                setTimeout(() => document.body.classList.remove('flash-bg'), 300);
+                game.streak = 0;
+                document.getElementById('gameScreen').classList.add('shake');
+                setTimeout(() => document.getElementById('gameScreen').classList.remove('shake'), 200);
+                
+                if (game.mode === 'ranked') { game.round++; nextTask(); }
+                else showResults();
+            }
+        }
+
+        function startRivalAI() {
+            rival.interval = setInterval(() => {
+                if (rival.stunned) return;
+                if (Math.random() > 0.25) {
+                    rival.score += 10;
+                    document.getElementById('rivalScore').innerText = rival.score;
+                    document.getElementById('rivalFill').style.width = Math.min((rival.score / 2), 100) + '%';
+                    if (Math.random() < 0.12) triggerSabotage();
+                }
+                if (rival.score >= 200 || game.round >= 18) showResults();
+            }, 2400);
+        }
+
+        function stunRival() {
+            rival.stunned = true;
+            sfx(1200, 'square', 0.1);
+            setTimeout(() => rival.stunned = false, 3000);
+        }
+
+        function triggerSabotage() {
+            const notice = document.getElementById('attackNotice');
+            notice.style.display = 'block';
+            document.getElementById('gameScreen').classList.add('glitch-shake');
+            if(navigator.vibrate) navigator.vibrate(200);
+            setTimeout(() => {
+                notice.style.display = 'none';
+                document.getElementById('gameScreen').classList.remove('glitch-shake');
+            }, 2000);
+        }
+
+        function showResults() {
+            clearInterval(game.timer);
+            clearInterval(rival.interval);
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+            
+            let eloMsg = "";
+            if (game.mode === 'ranked') {
+                const win = game.scores[0] > rival.score;
+                const change = win ? 25 : -15;
+                user.elo = Math.max(0, user.elo + change);
+                user.peakElo = Math.max(user.peakElo, user.elo);
+                eloMsg = `<h2 style="color:${win ? 'var(--success)' : 'var(--error)'}; font-size: 2rem;">${win ? 'VICTORY' : 'DEFEAT'}</h2>
+                          <p style="font-weight: 900; font-size: 1.2rem;">${change > 0 ? '+' : ''}${change} ELO</p>`;
+            }
+
+            const getRate = (c) => game.stats[c][1] ? Math.round(game.stats[c][0]/game.stats[c][1]*100) : 0;
+            document.getElementById('resStats').innerHTML = `${eloMsg}
+                <div style="margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px;">
+                    <b style="font-size: 1.1rem;">SCORE: ${game.scores[0]}</b><br><br>
+                    Math Precision: ${getRate('math')}%<br>
+                    Logic Buffer: ${getRate('logic')}%<br>
+                    Memory Recall: ${getRate('memory')}%<br>
+                    Reflex Trigger: ${getRate('reflex')}%
+                </div>`;
+            
+            save(); updateUI();
+        }
+
+        function toggleProfile() { document.getElementById('profileModal').classList.toggle('hidden'); updateUI(); }
+        function toggleLeaderboard() { 
+            document.getElementById('leaderboardModal').classList.toggle('hidden'); 
+            if (!document.getElementById('leaderboardModal').classList.contains('hidden')) {
+                const list = [
+                    {name:"CYBER_PULSE", elo:2900, t:"🔥"}, 
+                    {name:"NEURAL_ACE", elo:2650, t:"🔥"}, 
+                    {name:"QUANTUM", elo:2410, t:"🔥"},
+                    {name:user.name, elo:user.elo, t:getTierIcon(user.elo), isMe: true}
+                ].sort((a,b) => b.elo - a.elo);
+                
+                document.getElementById('leaderboardList').innerHTML = list.map((p, i) => `
+                    <div style="display:flex; justify-content:space-between; padding:12px; border-bottom:1px solid rgba(255,255,255,0.05); background: ${p.isMe ? 'rgba(56,189,248,0.1)' : 'transparent'}">
+                        <span>${i+1}. ${p.t} <b>${p.name}</b></span> <span style="color: var(--gold); font-weight: 800;">${p.elo}</span>
+                    </div>`).join('');
+            }
+        }
+
+        function getTierIcon(elo) { return [...TIERS].reverse().find(t => elo >= t.min).icon; }
+        function save() { localStorage.setItem('br_ultra_profile_v1', JSON.stringify(user)); }
+    </script>
+</body>
+</html>
+
